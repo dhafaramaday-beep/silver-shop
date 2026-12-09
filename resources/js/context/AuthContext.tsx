@@ -51,9 +51,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             return;
         }
 
-        api.get<User>('/auth/me')
-            .then((data) => {
-                if (mounted) setUser(data);
+        api.get<{ data: User }>('/auth/me')
+            .then((response) => {
+                if (mounted) setUser(response.data);
             })
             .catch(() => {
                 setToken(null);
@@ -115,15 +115,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }, []);
 
     const updateProfile = useCallback(async (payload: UpdateProfilePayload) => {
-        const updated = await api.put<User>('/auth/profile', payload);
-        setUser(updated);
+        const response = await api.put<{ data: User }>('/auth/profile', payload);
+        setUser(response.data);
 
-        return updated;
+        return response.data;
     }, []);
 
     const refreshUser = useCallback(async () => {
-        const freshUser = await api.get<User>('/auth/me');
-        setUser(freshUser);
+        const response = await api.get<{ data: User }>('/auth/me');
+        setUser(response.data);
     }, []);
 
     const value = useMemo(
